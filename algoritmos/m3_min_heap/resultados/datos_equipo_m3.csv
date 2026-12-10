@@ -1,0 +1,2 @@
+sistema_operativo,procesador,arquitectura,nucleos_fisicos,nucleos_logicos,ram_total_gib,python,numpy,pandas,semilla
+Windows-11-10.0.26300-SP0,"Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",AMD64,14,20,15.53,3.14.10,2.5.5,3.1.2,2026
