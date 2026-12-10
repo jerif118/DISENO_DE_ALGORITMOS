@@ -33,8 +33,68 @@ selección Top-$k$, QuickSelect, montículos, estadísticos de orden, benchmark
 \section{Introducción}
 \section{Trabajos relacionados}
 \section{Fundamento matemático}
+\subsection{M5. Selección con Pandas}
+
+M5 recibe un arreglo unidimensional \texttt{int64} sin faltantes y
+$1 \leq k \leq n$. Construye una \texttt{Series}, ejecuta
+\texttt{nsmallest(k, keep="first")} y devuelve los valores en un arreglo
+independiente mediante \texttt{to\_numpy(copy=True)}.
+
+En Pandas 2.2.3, para $k<n$, se particiona una copia contigua con
+\texttt{kth\_smallest} para obtener el umbral $v=a_{(k)}$. Hay menos de
+$k$ claves menores que $v$ y al menos $k$ menores o iguales. Se recogen
+las $m$ posiciones con valor $\leq v$, se ordenan de forma estable por
+valor y se toman las primeras $k$. Así se preservan las multiplicidades y,
+en el umbral, se eligen las primeras ocurrencias necesarias. Si $k=n$,
+Pandas usa el ordenamiento completo \cite{pandas223selectn,pandas223algos}.
+
+La rama parcial cuesta $O(n + \sum_j s_j + m\log(m+1) + k)$ como cota
+conservadora, donde $s_j$ es el tamaño activo en la iteración $j$ de la
+partición. Una reducción geométrica da $O(n)$ para la suma. Con $k=1$
+y la entrada $[n,1,2,\ldots,n-1]$, el pivote es el máximo del segmento
+activo en cada pasada y se descarta solo un elemento. Esto da
+$\Theta(n^2)$ para la partición. NumPy 1.26.4 ordena establemente los
+enteros de ancho fijo con radix sort, que reduce el término de
+ordenamiento parcial a $O(m)$. Si todas las claves son iguales, $m=n$.
+En la rama $k=n$, el ordenamiento indirecto por defecto tiene cota
+$O(n\log(n+1))$ \cite{numpy126sort}.
+
+La partición usa $O(1)$ espacio sobre una copia contigua de $8n$ bytes.
+Las máscaras, los índices y los temporales consumen $O(n)$ memoria de
+trabajo en ambas ramas. Crear la \texttt{Series} puede compartir el
+búfer original. La conversión final reserva $8k$ bytes para los datos
+de la salida.
+
 \section{Materiales y métodos}
+
+La corrida de M5 se realizó en un Apple M3 de 16 GiB con macOS 27.2.1,
+Python 3.11.5, NumPy 1.26.4, Pandas 2.2.3 y psutil 6.0.0. Se midieron
+160 llamadas completas con \texttt{perf\_counter\_ns}, cinco por
+escenario, con semillas de 2026 a 2030. El tiempo incluye la construcción
+de la serie y la conversión de salida. El experimento de RSS usó 24
+procesos nuevos, tres por escenario, con semillas de 2026 a 2028. Se
+registró la línea base después de generar la entrada, se muestreó con
+intervalo nominal de 1 ms y se tomó una lectura con la salida aún viva.
+
 \section{Resultados y discusión}
+\subsection{Resultados de M5}
+
+Con $n=100\,000$ en D1, la mediana pasó de 0,610 ms (RIC 0,135 ms)
+con $k=10$ a 3,449 ms (RIC 0,057 ms) con $k=50\,000$. Esto respalda
+la hipótesis de mayor tiempo al seleccionar una fracción más grande.
+Con $k=10$, D4 alcanzó 0,685 ms (RIC 0,239 ms) y tuvo entre 987 y 1064
+candidatos, frente a 10 en D1. Las medianas siguieron la dirección
+prevista y los intervalos intercuartílicos se solaparon. En D2 y D3
+se observaron 0,238 ms y 0,295 ms, respectivamente.
+
+La mayor mediana del incremento del RSS fue 4,36 MiB
+($n=100\,000$, $k=50\,000$, D4). En 15 de las 24 mediciones de
+memoria, la operación terminó antes de la primera muestra periódica.
+En esas ejecuciones, el incremento se estimó a partir de la línea
+base y de la lectura con la salida viva. Estos datos caracterizan M5
+en el equipo medido. La comparación entre métodos requiere una
+corrida grupal en el mismo equipo.
+
 \section{Conclusiones}
 
 \nocite{*} % muestra todas las referencias del .bib; quitar cuando se use \cite

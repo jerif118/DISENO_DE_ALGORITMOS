@@ -1,0 +1,28 @@
+{
+  "cpu": "Apple M3",
+  "arquitectura": "arm64",
+  "ram_bytes": 17179869184,
+  "sistema": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.11.5",
+  "numpy": "1.26.4",
+  "pandas": "2.2.3",
+  "pandas_copy_on_write": false,
+  "psutil": "6.0.0",
+  "metodos": [
+    "M5"
+  ],
+  "semilla_base": 2026,
+  "semilla_orden_metodos": 2026,
+  "n_tiempo": [
+    1000,
+    10000,
+    100000
+  ],
+  "n_memoria": [
+    10000,
+    100000
+  ],
+  "repeticiones_tiempo": 5,
+  "repeticiones_memoria": 3,
+  "intervalo_rss_ms": 1.0
+}
