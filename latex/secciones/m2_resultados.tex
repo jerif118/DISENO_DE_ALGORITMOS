@@ -1,0 +1,13 @@
+% Aporte de Najor Josué Valdeiglesias Dueñas.
+\subsection{Resultados preliminares de M2}
+
+En una corrida individual de M2 (160
+ejecuciones de tiempo, todas correctas), la pendiente log-log del tiempo
+frente a $n$ con $k=10$ fue de 0,93 a 1,03 según la distribución, y el
+número de comparaciones dividido entre $n$ se mantuvo entre 2,4 y 5,6
+para $n=10^3,\ldots,10^5$, sin crecer con $n$. Con $n=10^5$ y $k=10$, el
+incremento de RSS fue de 3,91~MiB en D1 y de 0,84~MiB en D4. La diferencia
+es coherente con que Python reutiliza los enteros pequeños (0 a 99), de
+modo que en D4 la copia almacena casi solo referencias. La comparación
+entre métodos se reporta en la sección de resultados, con la corrida
+grupal en un mismo equipo.

@@ -1,5 +1,6 @@
-% Plantilla IEEE (conferencia, doble columna, A4).
-\documentclass[conference,a4paper]{IEEEtran}
+% Formato de la consigna: A4, una columna y 11 pt.
+\documentclass[a4paper,11pt]{article}
+\usepackage[hmargin=24mm,vmargin=18mm]{geometry}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[spanish]{babel}
@@ -15,24 +16,38 @@
 \title{Selección de los $k$ elementos menores:\\ análisis y evaluación experimental}
 
 \author{
-\IEEEauthorblockN{Integrante 1, Integrante 2, Integrante 3, Integrante 4, Integrante 5}
-\IEEEauthorblockA{Escuela de Posgrado -- Maestría en Informática\\
-Universidad Nacional de San Antonio Abad del Cusco\\
-Cusco, Perú}
+Equipo de Investigación Algorítmica I\\
+Escuela de Posgrado -- Maestría en Informática\\
+Universidad Nacional de San Antonio Abad del Cusco
 }
+\date{}
 
 \maketitle
 
 \begin{abstract}
+Este borrador reúne la especificación de la selección Top-$k$, la
+fundamentación de M2, M4 y M5, y sus resultados preliminares. Las
+mediciones proceden de las corridas disponibles en las ramas del equipo.
+La comparación de los cinco métodos queda pendiente de una corrida común.
 \end{abstract}
 
-\begin{IEEEkeywords}
-selección Top-$k$, QuickSelect, montículos, estadísticos de orden, benchmark
-\end{IEEEkeywords}
+\noindent\textbf{Palabras clave.} Selección Top-$k$, QuickSelect,
+montículos, estadísticos de orden.
 
 \section{Introducción}
+
+El objetivo es estudiar cómo el tamaño de la entrada, la cantidad de
+elementos solicitados y la distribución de los datos influyen en el tiempo
+y la memoria de cinco métodos de selección de los menores.
+
 \section{Trabajos relacionados}
+
+\emph{Revisión bibliográfica del equipo pendiente de integración.}
+
 \section{Fundamento matemático}
+\input{secciones/m2_quickselect}
+\input{secciones/m4_fundamento}
+
 \subsection{M5. Selección con Pandas}
 
 M5 recibe un arreglo unidimensional \texttt{int64} sin faltantes y
@@ -66,17 +81,29 @@ búfer original. La conversión final reserva $8k$ bytes para los datos
 de la salida.
 
 \section{Materiales y métodos}
+\input{secciones/m4_memoria}
+
+\subsection{Corrida individual de M5}
 
 La corrida de M5 se realizó en un Apple M3 de 16 GiB con macOS 27.2.1,
-Python 3.11.5, NumPy 1.26.4, Pandas 2.2.3 y psutil 6.0.0. Se midieron
-160 llamadas completas con \texttt{perf\_counter\_ns}, cinco por
-escenario, con semillas de 2026 a 2030. El tiempo incluye la construcción
+Python 3.11.5, NumPy 1.26.4, Pandas 2.2.3 y psutil 6.0.0.
+El temporizador \texttt{perf\_counter\_ns} registró 160 llamadas
+completas, cinco por escenario, con semillas de 2026 a 2030.
+El tiempo incluye la construcción
 de la serie y la conversión de salida. El experimento de RSS usó 24
 procesos nuevos, tres por escenario, con semillas de 2026 a 2028. Se
 registró la línea base después de generar la entrada, se muestreó con
 intervalo nominal de 1 ms y se tomó una lectura con la salida aún viva.
 
 \section{Resultados y discusión}
+
+Los resultados se presentan según el alcance de cada corrida. Las pruebas
+individuales usan equipos y semillas distintos. M4 también aporta una
+comparación preliminar de memoria para M1, M4 y M5 en su propio entorno.
+
+\input{secciones/m2_resultados}
+\input{secciones/m4_resultados}
+
 \subsection{Resultados de M5}
 
 Con $n=100\,000$ en D1, la mediana pasó de 0,610 ms (RIC 0,135 ms)
@@ -96,6 +123,8 @@ en el equipo medido. La comparación entre métodos requiere una
 corrida grupal en el mismo equipo.
 
 \section{Conclusiones}
+
+\emph{Pendientes de la corrida común de los cinco métodos.}
 
 \nocite{*} % muestra todas las referencias del .bib; quitar cuando se use \cite
 \bibliographystyle{IEEEtran}
