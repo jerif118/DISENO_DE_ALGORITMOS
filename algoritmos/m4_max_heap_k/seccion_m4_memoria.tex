@@ -1,0 +1,76 @@
+% ============================================================================
+% Aporte de M4 (Max-Heap de tamaño k) y Protocolo de Memoria (psutil)
+% Responsable: 4. Memoria - Liz Dianela
+% Listo para integrar en latex/main.tex (Secciones III, IV y V)
+% ============================================================================
+
+% ----------------------------------------------------------------------------
+% PARA SECCIÓN III (Fundamento matemático): Subsección M4
+% ----------------------------------------------------------------------------
+\subsection{M4. Max-Heap de tamaño $k$}
+
+\paragraph{Especificación.}
+\textbf{Precondición:} $A = (a_0, \dots, a_{n-1}) \in \mathbb{Z}^n$ (enteros de 64 bits), $n \ge 1$ y $1 \le k \le n$.
+\textbf{Poscondición:} retorna un nuevo arreglo $B = (a_{(1)}, a_{(2)}, \dots, a_{(k)})$ con los $k$ estadísticos de orden menores en forma no decreciente, preservando multiplicidades y sin modificar $A$.
+
+\paragraph{Descripción y pseudocódigo.}
+Se construye un Max-Heap $H$ de capacidad fija $k$ con los primeros $k$ elementos de $A$ mediante construcción \emph{bottom-up} (algoritmo de Floyd) y se recorre el resto del arreglo $A[k..n-1]$ sin copiarlo. Si el elemento actual $x$ satisface $x < H[0]$ (es menor que el mayor de los $k$ candidatos retenidos), se reemplaza la raíz $H[0] \leftarrow x$ y se restaura la propiedad de Max-Heap hundiendo la raíz (\textsc{Hundir-Max}). Finalmente, como $H$ ya es un Max-Heap de tamaño $k$, se aplica HeapSort \emph{in-place} sobre $H$ para obtener la salida ordenada ascendentemente con $O(1)$ memoria auxiliar.
+
+\begin{verbatim}
+M4-MAX-HEAP-K(A, k):
+  H <- copia de A[0..k-1]            // O(k) memoria de trabajo
+  para i <- floor(k/2) - 1 hasta 0:
+      HUNDIR-MAX(H, i, k)            // construccion bottom-up en Theta(k)
+  para i <- k hasta n - 1:
+      si A[i] < H[0]:
+          H[0] <- A[i]
+          HUNDIR-MAX(H, 0, k)        // reajuste en O(log k)
+  para fin <- k - 1 hasta 1:         // HeapSort in-place sobre H
+      intercambiar H[0] con H[fin]
+      HUNDIR-MAX(H, 0, fin)
+  retornar H
+\end{verbatim}
+
+\paragraph{Correctitud.}
+\emph{Invariante de bucle:} al inicio de cada iteración $i \in \{k, \dots, n\}$ del recorrido, $H[0..k-1]$ es un Max-Heap cuyos elementos forman exactamente el multiconjunto de los $k$ menores de $A[0..i-1]$.
+\emph{Inicialización ($i=k$):} tras \textsc{Build-Max-Heap}, $H$ contiene los $k$ elementos de $A[0..k-1]$ con $H[0]=\max(H)$.
+\emph{Mantenimiento:} si $A[i] \ge H[0]$, existen al menos $k$ elementos en $A[0..i-1]$ menores o iguales que $A[i]$, por lo que $H$ conserva los $k$ menores de $A[0..i]$. Si $A[i] < H[0]$, el elemento $H[0]$ es mayor que $A[i]$ y mayor o igual que los otros $k-1$ elementos de $H$, luego $H[0]$ queda fuera de los $k$ menores de $A[0..i]$; sustituirlo por $A[i]$ y ejecutar \textsc{Hundir-Max}$(H,0,k)$ preserva el multiconjunto correcto y la propiedad de Max-Heap.
+\emph{Terminación ($i=n$):} $H$ contiene los $k$ menores de $A$; el bucle final de HeapSort los ordena de menor a mayor sin alterar $A$.
+
+\paragraph{Complejidad temporal y número de reemplazos.}
+La construcción inicial cuesta $B(k) = \sum_{h=0}^{\lfloor \log_2 k \rfloor} \lceil k/2^{h+1} \rceil \, O(h) = \Theta(k)$~\cite{cormen2022}. El escaneo realiza $n-k$ comparaciones en $\Theta(n-k)$ y $R$ reemplazos de costo $O(\log k)$ cada uno, seguido del ordenamiento final en $O(k \log k)$. Por tanto:
+\[
+T(n, k) = \Theta(n + R\log k + k\log k).
+\]
+\begin{itemize}
+  \item \textbf{Mejor caso (p.\,ej., $D2$ ordenado):} $R = 0$ reemplazos, luego $T_{\text{mejor}}(n,k) = \Theta(n + k\log k)$.
+  \item \textbf{Caso adverso / peor caso ($D3$ inverso):} cada $A[i]$ ($i \ge k$) es menor que la raíz actual, provocando $R = n-k$ reemplazos y $T_{\text{peor}}(n,k) = \Theta(n \log k)$.
+  \item \textbf{Caso esperado bajo permutación uniforme ($D1$):} asumiendo equiprobabilidad de las $n!$ permutaciones de claves distintas, en la posición $i$-ésima ($i=k+1,\dots,n$, indexando desde 1) la probabilidad de que $A[i]$ sea menor que los $k$ menores previos es $k/i$. Por linealidad de la esperanza:
+  \[
+  \mathbb{E}[R] = \sum_{i=k+1}^{n} \frac{k}{i} = k(H_n - H_k) = \Theta\!\left(k \ln \frac{n}{k}\right),
+  \]
+  donde $H_m$ es el $m$-ésimo número armónico. Así, $\mathbb{E}[T(n,k)] = \Theta\big(n + k\log k + k\ln(n/k)\log k\big)$; cuando $k \ll n$, domina el término lineal $\Theta(n)$.
+\end{itemize}
+
+\paragraph{Complejidad espacial.}
+Se distinguen explícitamente tres componentes:
+(i) \emph{Entrada:} el arreglo $A$ de $8n$ bytes permanece inalterado y se recorre mediante una vista sin copia (\texttt{memoryview}, $O(1)$ adicional);
+(ii) \emph{Memoria de trabajo:} la estructura del Max-Heap almacena únicamente $k$ elementos ($\Theta(k)$ espacio), y \textsc{Hundir-Max} es iterativo ($O(1)$ en pila);
+(iii) \emph{Salida:} un nuevo arreglo \texttt{int64} de $k$ elementos ($8k$ bytes, $\Theta(k)$).
+La memoria adicional total es $\Theta(k)$, independiente de $n$.
+
+% ----------------------------------------------------------------------------
+% PARA SECCIÓN IV (Materiales y métodos): Protocolo de medición de memoria
+% ----------------------------------------------------------------------------
+\subsection{Medición de memoria en procesos independientes}
+Siguiendo el protocolo común, los experimentos de memoria se ejecutaron por separado de los de tiempo para evitar sobrecarga de instrumentación. Cada medición individual ($n \in \{10^4, 10^5\}$, $k \in \{10, \lfloor 0.5n \rfloor\}$, distribuciones $D1$ y $D4$, 3 repeticiones con semillas comunes) se lanzó en un \textbf{subproceso Python independiente} (\texttt{subprocess.run}). Dentro de cada proceso se importaron previamente las bibliotecas y se generó la entrada $A$; tras invocar \texttt{gc.collect()}, se registró el tamaño residente base $M_0$ mediante \texttt{psutil.Process().memory\_info().rss} (\emph{Working Set} en Windows). Durante la ejecución del algoritmo se muestreó el RSS en un hilo secundario cada $\Delta t = 1\text{ ms}$, añadiendo además una lectura sincrónica inmediata antes de liberar el arreglo de salida $B$, reportando $\Delta M = \max(0, M_{\text{pico}} - M_0)$ en $\text{MiB}$ ($2^{20}$ bytes).
+
+\emph{Limitaciones:} el RSS contabiliza páginas residentes asignadas por el sistema operativo y está sujeto a la reutilización de bloques del asignador de Python (\texttt{pymalloc}) y de C/Windows; además, asignaciones transitorias cuya vida útil sea inferior a $1\text{ ms}$ pueden no ser capturadas entre muestras periódicas.
+
+% ----------------------------------------------------------------------------
+% PARA SECCIÓN V (Resultados y discusión): Hallazgos observados de M4 y memoria
+% ----------------------------------------------------------------------------
+\subsection{Comportamiento experimental de M4 y uso de memoria}
+En las 160 ejecuciones temporales de M4 (160/160 válidas contra el oráculo \texttt{np.sort(A)[:k]}), el número de reemplazos mediano reprodujo con gran precisión el modelo teórico: en $D2$ (ordenado) fue exactamente $0$; en $D3$ (inverso) fue exactamente $n - k$ (p.\,ej., $99\,990$ para $n=10^5, k=10$); en $D1$ ($n=10^5$) coincidió con $k\ln(n/k)$ ($96$ para $k=10$, $4\,648$ para $k=1\,000$ y $34\,655$ para $k=50\,000$ frente a la predicción $50\,000\ln 2 \approx 34\,657$); y en $D4$ ($k=10$) se estabilizó alrededor de $39$--$43$ reemplazos independientemente de $n$ debido a la saturación temprana de la raíz con el valor mínimo $0$. En consecuencia, para $n=10^5, k=10$, la mediana temporal de M4 fue $2.76\text{ ms}$ en $D1$ y $1.94\text{ ms}$ en $D4$, frente a $45.47\text{ ms}$ en el caso adverso $D3$.
+
+En las mediciones aisladas de memoria con \texttt{psutil} (24/24 válidas para M4 y 72/72 en la comparativa preliminar M1--M4--M5), para $n=10^5$ y $k=10$ en $D1$, M4 consumió una mediana de $\Delta M = 0.086\text{ MiB}$ en su corrida individual ($0.043\text{ MiB}$ en la comparativa), prácticamente idéntica a la de $n=10^4, k=10$ ($0.082\text{ MiB}$ / $0.043\text{ MiB}$), lo que confirma la cota $\Theta(k)$ independiente de $n$ (hipótesis H2). En contraste, en el mismo escenario ($n=10^5, k=10, D1$), M1 (\texttt{sorted}) alcanzó una mediana de $5.063\text{ MiB}$ ($\sim 118\times$ más frente a $0.043\text{ MiB}$) y M5 (\texttt{Pandas}) $0.449\text{ MiB}$ ($\sim 10\times$ más). Cuando $k = \lfloor 0.5n \rfloor = 50\,000$, la memoria de M4 creció a $2.426\text{ MiB}$ en $D1$ y $0.797\text{ MiB}$ en $D4$ (menor en $D4$ porque los enteros repetidos en $[0,99]$ reutilizan objetos pequeños preasignados de CPython).
