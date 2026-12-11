@@ -1,0 +1,106 @@
+% =====================================================================
+% Fundamento matemático: especificación común y M2 (QuickSelect)
+% Responsable: Najor Josué Valdeiglesias Dueñas
+% Se incluye en main.tex con: \input{secciones/m2_quickselect}
+% =====================================================================
+
+\subsection{Especificación común}
+
+Sea $A=(a_1,\ldots,a_n)\in\mathbb{Z}^n$ un arreglo de enteros de 64 bits
+y sea $a_{(1)}\le\cdots\le a_{(n)}$ su secuencia de estadísticos de orden.
+Todos los métodos comparten la misma especificación:
+
+\begin{itemize}
+  \item \textbf{Precondición $P$:} $n\ge 1$, $A$ sin valores faltantes y
+        $1\le k\le n$.
+  \item \textbf{Poscondición $Q$:} se devuelve un arreglo nuevo
+        $B=(a_{(1)},\ldots,a_{(k)})$ en orden ascendente, con
+        multiplicidades, y $A$ no se modifica.
+\end{itemize}
+
+El caso $k=1$ devuelve el mínimo y $k=n$ equivale a ordenar. No se exige
+recuperar índices ni estabilidad entre claves iguales. En el análisis de
+memoria se separan la copia de la entrada, la memoria de trabajo y la
+salida.
+
+\subsection{M2. QuickSelect aleatorizado}
+
+M2 copia la entrada en una lista $b$ y mantiene un subarreglo activo
+$b[\ell..h]$ que contiene la posición objetivo $t=k-1$ (base 0). En cada
+iteración elige un pivote $p$ uniforme en $b[\ell..h]$ y realiza una
+partición ternaria de Dijkstra en tres zonas: $b[\ell..lt-1]<p$,
+$b[lt..gt]=p$ y $b[gt+1..h]>p$. Luego aplica la regla:
+
+\begin{enumerate}
+  \item si $t<lt$, continúa en la zona izquierda ($h\leftarrow lt-1$);
+  \item si $t>gt$, continúa en la zona derecha ($\ell\leftarrow gt+1$);
+  \item si $lt\le t\le gt$, termina.
+\end{enumerate}
+
+Al terminar, se ordena $b[0..k-1]$ y se convierte a un arreglo
+\texttt{int64}. La implementación es iterativa, por lo que no usa pila
+de recursión.
+
+\smallskip\noindent\textbf{Correctitud.} El ciclo mantiene el invariante $I$:
+(i) $b$ es una permutación de $A$;
+(ii) todo elemento de $b[0..\ell-1]$ es menor o igual que todo elemento de
+$b[\ell..h]$, y este, menor o igual que todo elemento de $b[h+1..n-1]$;
+(iii) $\ell\le t\le h$.
+\emph{Inicialización:} con $\ell=0$ y $h=n-1$ las zonas externas están
+vacías y $0\le k-1\le n-1$ por $P$.
+\emph{Preservación:} la partición solo reordena $b[\ell..h]$ y deja lo
+menor que $p$ a la izquierda y lo mayor a la derecha; las reglas 1 y 2
+mueven $\ell$ o $h$ hacia la zona que contiene $t$, de modo que (ii) y
+(iii) se conservan.
+\emph{Terminación:} la zona de iguales contiene al menos el pivote, así
+que la variante $V=h-\ell$ decrece estrictamente en las reglas 1 y 2.
+Al salir (por la regla 3 o porque $\ell=h$), $b[t]=a_{(k)}$ y, por (ii),
+$b[0..k-1]$ contiene exactamente los $k$ menores con sus multiplicidades.
+Ordenarlos establece $Q$; $A$ no se modifica porque se trabaja sobre la
+copia.
+
+\smallskip\noindent\textbf{Tiempo esperado.} Una partición sobre $m$ elementos cuesta
+$\Theta(m)$ (a lo sumo dos comparaciones por elemento). Un pivote es
+\emph{bueno} si su posición en el orden del subarreglo cae en la mitad
+central; esto ocurre con probabilidad al menos $1/2$ y deja un subarreglo
+activo de tamaño a lo sumo $3m/4$. La fase $j$ agrupa las iteraciones con
+tamaño activo en $\bigl((3/4)^{j+1}n,\,(3/4)^{j}n\bigr]$. Como el número de
+pivotes necesarios hasta obtener uno bueno es geométrico, cada fase dura
+en promedio a lo sumo dos iteraciones:
+\begin{equation}
+  E[T_{\mathrm{sel}}(n)] \;\le\; \sum_{j\ge 0} 2c\,n\left(\tfrac{3}{4}\right)^{j}
+  \;=\; 8c\,n \;=\; O(n).
+\end{equation}
+Sumando la copia, $\Theta(n)$, y el ordenamiento final de la salida,
+$O(k\log k)$, el costo esperado total es
+$E[T(n,k)] = O(n + k\log k)$ \cite{cormen2022,kleinberg2005}.
+Con $k=\lfloor 0{,}5n\rfloor$ domina el término $k\log k=\Theta(n\log n)$.
+
+\smallskip\noindent\textbf{Peor caso.} Si el pivote es siempre un extremo del subarreglo
+(por ejemplo, el máximo con $k=1$), cada iteración descarta solo la zona
+de iguales y $T(n)=T(n-1)+\Theta(n)$, de donde $T(n)=\Theta(n^2)$. El
+pivote uniforme hace este caso muy improbable, pero no lo excluye: la cota
+$O(n)$ es en esperanza y no en el peor caso.
+
+\smallskip\noindent\textbf{Duplicados.} La partición ternaria fija de una vez todas las
+copias del pivote. En D4 (valores de 0 a 99), la zona de iguales tiene
+del orden de $n/100$ elementos, por lo que el ciclo termina en pocas
+iteraciones. Una partición binaria, en cambio, puede degradarse hacia
+$\Theta(n^2)$ cuando hay muchas claves iguales.
+
+\smallskip\noindent\textbf{Memoria.} La copia \texttt{tolist()} ocupa $\Theta(n)$:
+$8n$ bytes de referencias más los objetos \texttt{int} de Python. La
+memoria de trabajo adicional es $O(1)$, porque la versión es iterativa,
+y la salida ocupa $\Theta(k)$: una lista ordenada de $k$ elementos y
+$8k$ bytes del arreglo \texttt{int64} final.
+
+\smallskip\noindent\textbf{Evidencia preliminar.} En una corrida individual de M2 (160
+ejecuciones de tiempo, todas correctas), la pendiente log-log del tiempo
+frente a $n$ con $k=10$ fue de 0,93 a 1,03 según la distribución, y el
+número de comparaciones dividido entre $n$ se mantuvo entre 2,4 y 5,6
+para $n=10^3,\ldots,10^5$, sin crecer con $n$. Con $n=10^5$ y $k=10$, el
+incremento de RSS fue de 3,91~MiB en D1 y de 0,84~MiB en D4. La diferencia
+es coherente con que Python reutiliza los enteros pequeños (0 a 99), de
+modo que en D4 la copia almacena casi solo referencias. La comparación
+entre métodos se reporta en la sección de resultados, con la corrida
+grupal en un mismo equipo.
