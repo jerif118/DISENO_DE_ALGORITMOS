@@ -1,0 +1,55 @@
+% Protocolo común y equipos de cada corrida individual.
+\subsection{Protocolo común}
+
+Los cinco métodos reciben un \texttt{numpy.ndarray} unidimensional
+\texttt{int64} y devuelven un arreglo nuevo \texttt{int64} de $k$ valores
+ascendentes. Las conversiones, copias, selección, ordenamiento final y
+conversión de salida forman parte del tiempo medido. La matriz temporal
+usa $n\in\{10^3,10^4,10^5\}$,
+$k\in\{10,\max(1,\lfloor 0{,}01n\rfloor),\lfloor 0{,}5n\rfloor\}$ sin
+repetidos (8 pares), las entradas D1 (permutación uniforme), D2
+(ordenada), D3 (inversa) y D4 (enteros uniformes en $[0,99]$) y cinco
+repeticiones con semilla base 2026, tras un calentamiento no
+contabilizado. Son 160 ejecuciones por método y 800 en total, medidas
+con \texttt{perf\_counter\_ns}. Cada salida se comparó con el oráculo
+\texttt{np.sort(A)[:k]} y se verificó que $A$ no cambiara: las 800
+ejecuciones fueron correctas. Antes del benchmark, todos los métodos
+pasaron los casos borde del enunciado (un elemento, $k=1$, $k=n$, todos
+iguales, negativos, duplicados en el umbral, entradas ordenadas e
+inversas).
+
+La memoria se midió aparte, en un proceso nuevo por ejecución, con
+$n\in\{10^4,10^5\}$, $k\in\{10,\lfloor 0{,}5n\rfloor\}$, D1 y D4 y tres
+repeticiones: 24 mediciones por método y 120 en total. Se reporta
+$\Delta M=\max(0,M_{\text{pico}}-M_0)$ del RSS en MiB.
+
+\begin{table}[!t]
+\centering
+\caption{Equipo y versiones de cada corrida individual.}
+\label{tab:equipos}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lll}
+\toprule
+Método & Equipo & Python / NumPy / Pandas \\
+\midrule
+M1 & no registrado & no registrado \\
+M2 & no registrado & no registrado \\
+M3 & Intel (Windows 11), 15,5 GiB & 3.14.10 / 2.5.5 / 3.1.2 \\
+M4 & Intel (Windows 11), 7,7 GiB & 3.13.15 / 2.5.5 / 3.1.2 \\
+M5 & Apple M3 (macOS), 16 GiB & 3.11.5 / 1.26.4 / 2.2.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Alcance de la comparación}
+
+Cada integrante ejecutó su método en su propio equipo
+(Tabla~\ref{tab:equipos}). Por eso, las diferencias de tiempo
+\emph{entre} métodos mezclan el algoritmo con el hardware y las
+versiones, y no constituyen un experimento controlado. Las tendencias
+\emph{dentro} de cada método (pendientes en $n$, efecto de $k$ y de la
+distribución) sí son interpretables. La única comparación de memoria en
+un mismo equipo es la de M1, M4 y M5 de la corrida de M4. Además, la
+medición de memoria de M3 tomó solo dos lecturas (antes y después de la
+operación), sin muestreo periódico, por lo que puede subestimar picos
+transitorios.

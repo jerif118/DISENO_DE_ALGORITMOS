@@ -24,10 +24,19 @@ Cusco, Perú}
 \maketitle
 
 \begin{abstract}
-Este borrador reúne la especificación de la selección Top-$k$, la
-fundamentación de M2, M4 y M5, y sus resultados preliminares. Las
-mediciones proceden de las corridas disponibles en las ramas del equipo.
-La comparación de los cinco métodos queda pendiente de una corrida común.
+Se estudia la selección de los $k$ menores de un arreglo de $n$ enteros
+con cinco métodos: ordenamiento completo (M1), QuickSelect aleatorizado
+(M2), Min-Heap parcial (M3), Max-Heap de tamaño $k$ (M4) y
+\texttt{Series.nsmallest} de Pandas (M5). Para cada uno se justifican la
+correctitud y las cotas de tiempo y memoria, y se ejecutan 800
+mediciones de tiempo y 120 de memoria con $n$ hasta $10^5$ y cuatro
+distribuciones, todas correctas frente a un oráculo. El tiempo de M1
+casi no depende de $k$, mientras que M3 y M4 crecen $8{,}8\times$ y
+$78\times$ al pasar de $k=10$ a $k=n/2$. En un mismo equipo, M4 usó
+0,043~MiB frente a 5,06~MiB de M1 con $n=10^5$ y $k=10$, pero no con
+$k=n/2$. M5 tuvo la menor mediana en 27 de 32 escenarios pese a no tener mejor cota. Como cada
+método se midió en un equipo distinto, las comparaciones de tiempo
+entre métodos son indicativas.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -38,14 +47,29 @@ selección Top-$k$, QuickSelect, montículos, estadísticos de orden, benchmark
 
 El objetivo es estudiar cómo el tamaño de la entrada, la cantidad de
 elementos solicitados y la distribución de los datos influyen en el tiempo
-y la memoria de cinco métodos de selección de los menores.
+y la memoria de cinco métodos de selección de los menores, y qué método
+conviene para un par $(n,k)$ y un presupuesto de memoria dados. Antes de
+medir se formularon tres hipótesis:
+\begin{itemize}
+  \item \textbf{H1:} para $k\ll n$, la selección parcial (M2--M4) reduce
+        el tiempo frente al ordenamiento completo (M1).
+  \item \textbf{H2:} un montículo acotado (M4) requiere menos memoria de
+        trabajo que M1 cuando $k\ll n$.
+  \item \textbf{H3:} la ventaja observada de una biblioteca compilada
+        (M5) no refleja necesariamente una mejor cota algorítmica.
+\end{itemize}
+H1 se evalúa con el tiempo frente a $k/n$; H2, con $\Delta M$ en un
+mismo equipo; H3, contrastando el tiempo de M5 con su cota.
 
 \section{Trabajos relacionados}
 
-\emph{Revisión bibliográfica del equipo pendiente de integración.}
+\emph{Pendiente: análisis crítico del artículo principal (2022--2026), por ejemplo \cite{dorrer2025}, y su relación con el benchmark.}
 
 \section{Fundamento matemático}
+\input{secciones/especificacion}
+\input{secciones/m1_fundamento}
 \input{secciones/m2_quickselect}
+\input{secciones/m3_fundamento}
 \input{secciones/m4_fundamento}
 
 \subsection{M5. Selección con Pandas}
@@ -81,6 +105,8 @@ búfer original. La conversión final reserva $8k$ bytes para los datos
 de la salida.
 
 \section{Materiales y métodos}
+\label{sec:metodos}
+\input{secciones/protocolo}
 \input{secciones/m4_memoria}
 
 \subsection{Corrida individual de M5}
@@ -97,10 +123,8 @@ intervalo nominal de 1 ms y se tomó una lectura con la salida aún viva.
 
 \section{Resultados y discusión}
 
-Los resultados se presentan según el alcance de cada corrida. Las pruebas
-individuales usan equipos y semillas distintos. M4 también aporta una
-comparación preliminar de memoria para M1, M4 y M5 en su propio entorno.
-
+\input{secciones/resultados_comparativos}
+\input{secciones/m1_m3_resultados}
 \input{secciones/m2_resultados}
 \input{secciones/m4_resultados}
 
@@ -118,16 +142,31 @@ La mayor mediana del incremento del RSS fue 4,36 MiB
 ($n=100\,000$, $k=50\,000$, D4). En 15 de las 24 mediciones de
 memoria, la operación terminó antes de la primera muestra periódica.
 En esas ejecuciones, el incremento se estimó a partir de la línea
-base y de la lectura con la salida viva. Estos datos caracterizan M5
-en el equipo medido. La comparación entre métodos requiere una
-corrida grupal en el mismo equipo.
+base y de la lectura con la salida viva.
 
 \section{Conclusiones}
 
-\emph{Pendientes de la corrida común de los cinco métodos.}
+Con la evidencia disponible, y sin generalizar fuera de $n\le 10^5$:
+\begin{itemize}
+  \item \textbf{$k\ll n$ y memoria ajustada:} M4. Su $\Delta M$ fue
+        $\Theta(k)$ e independiente de $n$ (0,043~MiB con $n=10^5$), y su
+        número de reemplazos siguió $k(H_n-H_k)$. Evitarlo con entradas
+        en orden inverso, donde $R=n-k$.
+  \item \textbf{Velocidad con $n\ge 10^4$:} M5, con la menor mediana en
+        27 de los 32 escenarios pese a no tener mejor cota. Con
+        $n=10^3$, M1 (D2, D3) y M4 ($k=10$) registraron medianas
+        menores, porque los costos fijos de crear la \texttt{Series}
+        dominan.
+  \item \textbf{$k$ cercano a $n/2$:} los montículos pierden su ventaja
+        (M3 y M4 crecieron $8{,}8\times$ y $78\times$ frente a $k=10$);
+        M1 y M5 son preferibles, y M1 aprovecha entradas casi ordenadas.
+  \item M2 y M3 cumplen sus cotas (pendientes cercanas a 1 con $k=10$),
+        pero en Python interpretado su constante los hace más lentos que
+        M1.
+\end{itemize}
+La recomendación de tiempo entre métodos debe confirmarse con una
+corrida de los cinco métodos en un mismo equipo, alternando su orden.
 
-\nocite{*} % muestra todas las referencias del .bib; quitar cuando se use \cite
-\IEEEtriggeratref{4} % distribuye la bibliografía del borrador entre las dos columnas
 \bibliographystyle{IEEEtran}
 \bibliography{referencias}
 \end{document}

@@ -13,3 +13,6 @@ latex/*.fls
 latex/*.fdb_latexmk
 latex/*.synctex.gz
 .ipynb_checkpoints/
+
+# Material de estudio personal (no forma parte del trabajo)
+algoritmos/m4_max_heap_k/GUIA_ESTUDIO_Y_DEFENSA_M4.md

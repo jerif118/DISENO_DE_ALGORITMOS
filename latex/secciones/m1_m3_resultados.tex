@@ -1,0 +1,24 @@
+% Resultados individuales de M1 y M3. Fuente: algoritmos/m1_sorted y algoritmos/m3_min_heap.
+\subsection{Resultados de M1}
+
+Con $n=10^5$ y D1, la mediana de M1 fue 43,9~ms con $k=10$, 43,3~ms con
+$k=1000$ y 51,5~ms con $k=50\,000$: el tiempo casi no depende de $k$,
+como predice $T_{M1}=O(n\log n)$. La adaptabilidad de Timsort se observa
+con $k=10$: 8,2~ms en D2 y 11,1~ms en D3 (un único tramo) frente a
+43,9~ms en D1, una reducción de $5{,}4\times$ y $3{,}9\times$. D4 tomó
+10,7~ms, coherente con comparar objetos \texttt{int} pequeños que CPython
+reutiliza. El incremento de RSS con $n=10^5$ y $k=10$ fue 5,12~MiB en D1
+y 1,80~MiB en D4; con $n=10^4$ fue 0,48~MiB en D1. El crecimiento es
+proporcional a $n$ ($\approx 10\times$) y no a $k$.
+
+\subsection{Resultados de M3}
+
+Con $k=10$ y D1, la pendiente log-log del tiempo frente a $n$ fue 1,01,
+compatible con el término lineal de construcción. Con $n=10^5$ en D1, la
+mediana pasó de 68,4~ms ($k=10$) a 76,6~ms ($k=1000$) y a 603~ms
+($k=50\,000$): el término $k\log n$ domina solo cuando $k$ es una
+fracción grande de $n$. D2 fue la entrada más rápida con $k=10$
+(19,9~ms), porque la construcción no realiza intercambios; D3 y D4
+(71,2~ms y 62,1~ms) quedaron cerca de D1. El $\Delta M$ mediano con
+$n=10^5$, $k=10$ y D1 fue 0,78~MiB, cercano a los
+$8n=0{,}76$~MiB de la copia \texttt{int64}; con $n=10^4$ fue 0,10~MiB.

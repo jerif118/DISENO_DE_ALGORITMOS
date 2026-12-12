@@ -1,0 +1,34 @@
+% Fundamento de M1 (ordenamiento completo). Fuente: algoritmos/m1_sorted/m1_sorted.ipynb.
+\subsection{M1. Ordenamiento completo}
+
+M1, la referencia del protocolo, ejecuta
+\texttt{sorted(A.tolist())[:k]}: convierte la entrada en una lista de
+enteros de Python, la ordena con Timsort, toma el prefijo de longitud
+$k$ y lo convierte a \texttt{int64}.
+
+\smallskip\noindent\textbf{Correctitud.} \texttt{sorted} devuelve una
+permutación de $A$ en orden no decreciente, es decir,
+$(a_{(1)},\ldots,a_{(n)})$ con sus multiplicidades. Su prefijo de
+longitud $k$ es exactamente $B$. La lista intermedia es nueva, por lo
+que $A$ no se modifica.
+
+\smallskip\noindent\textbf{Tiempo.} La conversión \texttt{tolist()} y la
+salida cuestan $\Theta(n)$ y $\Theta(k)$. Timsort detecta tramos
+(\emph{runs}) ya ordenados o estrictamente decrecientes (que invierte) y
+los fusiona; su peor caso es $O(n\log n)$ y, si la entrada se compone de
+$\rho$ tramos, el costo es $O(n+n\log\rho)$
+\cite{auger2018timsort,cpythonlistsort}. Por tanto,
+\[
+T_{M1}(n,k)=\Theta(n)+O(n\log n)+\Theta(k)=O(n\log n),
+\]
+independiente de $k$ salvo por el corte. En D2 y D3 hay un único tramo
+($\rho=1$) y el ordenamiento cuesta $\Theta(n)$; en D1 se espera
+$\Theta(n\log n)$. M1 no aprovecha que $k\ll n$: es la cota con la que se
+contrastan los métodos de selección parcial (hipótesis H1).
+
+\smallskip\noindent\textbf{Memoria.} La lista de \texttt{tolist()} ocupa
+$8n$ bytes de referencias más un objeto \texttt{int} por elemento
+(28 bytes en CPython de 64 bits), salvo los enteros $-5,\ldots,256$, que
+CPython reutiliza. \texttt{sorted} crea otra lista de $8n$ bytes y
+Timsort usa un búfer de fusión de hasta $n/2$ referencias. La memoria
+de trabajo es $\Theta(n)$ y la salida, $8k$ bytes.

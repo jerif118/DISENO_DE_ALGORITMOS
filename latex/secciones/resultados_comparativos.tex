@@ -1,0 +1,89 @@
+% Vista conjunta de M1-M5. Figuras y tablas generadas por latex/generar_figuras.py.
+\subsection{Vista conjunta de los cinco métodos}
+
+Las Figs.~\ref{fig:tn}--\ref{fig:cajas} reúnen las 800 ejecuciones
+temporales y las 120 mediciones de memoria; la Tabla~\ref{tab:resumen}
+resume el escenario $n=10^5$, $k=10$. Por lo explicado en la
+Sec.~\ref{sec:metodos}, las distancias verticales entre métodos incluyen
+la diferencia de equipos; se interpretan las formas de las curvas.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{tiempo_vs_n}
+\caption{Tiempo mediano frente a $n$ con $k=10$ (barras: RIC). Cada
+método en su propio equipo.}
+\label{fig:tn}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{tiempo_vs_kn}
+\caption{Tiempo mediano frente a $k/n$ con $n=10^5$ y D1.}
+\label{fig:tkn}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{memoria_vs_n}
+\caption{$\Delta M$ mediano (3 procesos) frente a $n$ en D1; eje
+vertical simétrico-logarítmico.}
+\label{fig:mem}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{cajas}
+\caption{Distribución de los tiempos para $n=10^4$, $k=100$ y D1.}
+\label{fig:cajas}
+\end{figure}
+
+\input{secciones/tabla_resumen}
+\input{secciones/tabla_memoria}
+
+\smallskip\noindent\textbf{Crecimiento en $n$.} Con $k=10$ y D1, las
+pendientes log-log entre $n=10^3$ y $10^5$ fueron 1,02 (M1), 1,03 (M2),
+1,01 (M3), 0,73 (M4) y 0,25 (M5) (Fig.~\ref{fig:tn}). En M1--M3 el
+término lineal (copia o construcción) domina a esta escala; el factor
+$\log n$ de M1 no se distingue en solo dos décadas. En M4 y M5, los
+costos fijos pesan en $n=10^3$ y aplanan la pendiente.
+
+\smallskip\noindent\textbf{Efecto de $k$.} Con $n=10^5$ y D1
+(Fig.~\ref{fig:tkn}), pasar de $k=10$ a $k=50\,000$ multiplicó el tiempo
+por 1,2 en M1, 1,6 en M2, 8,8 en M3, 78 en M4 y 5,7 en M5. M1 es casi
+insensible a $k$; los métodos de selección parcial pierden su ventaja
+cuando $k$ es una fracción grande de $n$, como predicen los términos
+$k\log n$ (M3) y $R\log k+k\log k$ (M4).
+
+\smallskip\noindent\textbf{Distribución.} D2 y D3 favorecen a M1
+(Timsort detecta un tramo) y D2 a M3 (la construcción no intercambia). D3 es el caso adverso de M4
+($R=n-k$): 45,5~ms frente a 2,8~ms en D1. D4 reduce la memoria de M1 y
+M2 porque CPython reutiliza los enteros de 0 a 99.
+
+\smallskip\noindent\textbf{Contraste de hipótesis.}
+\emph{H1} (para $k\ll n$ la selección parcial reduce el tiempo frente al
+ordenamiento completo): los datos son compatibles pero no la
+confirman, porque M1 y los métodos parciales se midieron en equipos
+distintos. Sí se confirma dentro de cada método que el tiempo de M3 y M4
+crece con $k$ mientras que el de M1 no.
+\emph{H2} (un montículo acotado usa menos memoria de trabajo cuando
+$k\ll n$): respaldada en un mismo equipo (Tabla~\ref{tab:memoria}). Con
+$n=10^5$, $k=10$ y D1, M4 usó 0,043~MiB frente a 5,06~MiB de M1 y
+0,45~MiB de M5, y su $\Delta M$ no creció con $n$. Con
+$k=\lfloor 0{,}5n\rfloor$ la ventaja desaparece: M4 usó 2,41~MiB, más que
+M1 (1,90~MiB) y M5 (0,73~MiB).
+\emph{H3} (la ventaja de una biblioteca compilada no refleja una mejor
+cota): respaldada. M5 registró los menores tiempos absolutos
+(0,61~ms con $n=10^5$, $k=10$, D1) aunque su partición tiene peor caso
+$\Theta(n^2)$, mientras que M2, con $O(n)$ esperado, tardó 120~ms en
+Python interpretado. Una brecha de $\approx 200\times$ no se explica
+solo por la diferencia de equipos ni por la cota asintótica, sino por el
+código compilado frente al interpretado.
+
+\smallskip\noindent\textbf{Amenazas a la validez.} (i) Equipos, sistemas
+y versiones distintos por método (Tabla~\ref{tab:equipos}), y el de M1
+y M2 no quedó registrado. (ii) El orden de los métodos no se alternó,
+porque cada corrida contenía un solo método. (iii) El RSS incluye
+efectos del asignador; con muestreo de 1~ms, operaciones de menos de
+1~ms (M5) pueden terminar antes de la primera muestra, y M3 no usó
+muestreo. (iv) Solo cinco repeticiones por escenario: los RIC de M1 en
+D1 con $n=10^4$ llegan a 3,8~ms sobre medianas de 3,8~ms.

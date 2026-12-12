@@ -1,0 +1,56 @@
+% Fundamento de M3 (Min-Heap parcial). Fuente: algoritmos/m3_min_heap/m3_min_heap.ipynb.
+\subsection{M3. Min-Heap parcial}
+
+M3 copia la entrada en un arreglo \texttt{int64} $H$, lo convierte en un
+Min-Heap con la construcción \emph{bottom-up} de Floyd y realiza
+exactamente $k$ extracciones del mínimo.
+
+\begin{verbatim}
+M3-MIN-HEAP(A, k):
+  H <- copia int64 de A;  m <- n
+  para i <- floor(n/2) - 1 hasta 0:
+      HUNDIR-MIN(H, i, n)
+  para j <- 0 hasta k - 1:
+      B[j] <- H[0];  m <- m - 1
+      si m > 0:
+          H[0] <- H[m]
+          HUNDIR-MIN(H, 0, m)
+  retornar B
+\end{verbatim}
+
+\smallskip\noindent\textbf{Correctitud.} \emph{Invariante:} al inicio de
+la iteración $j$, $H[0..m-1]$ (con $m=n-j$) es un Min-Heap cuyo
+multiconjunto es $A$ menos $\{B[0],\ldots,B[j-1]\}$, y
+$B[0..j-1]=(a_{(1)},\ldots,a_{(j)})$. \emph{Inicialización:} tras la
+construcción, $H$ es un Min-Heap con todo $A$ y $B$ está vacío.
+\emph{Mantenimiento:} la raíz es el mínimo del multiconjunto restante, es
+decir, $a_{(j+1)}$; al moverla a $B$ y llevar el último elemento a la
+raíz, \textsc{Hundir-Min} restaura la propiedad de montículo en
+$H[0..m-2]$. \emph{Terminación:} tras $k$ iteraciones,
+$B=(a_{(1)},\ldots,a_{(k)})$ en orden ascendente; $A$ no se modifica
+porque se trabaja sobre la copia.
+
+\smallskip\noindent\textbf{Tiempo.} Siguiendo el modelo
+$T(n,k)=B(n)+\sum_{j=0}^{k-1}E(n-j)$: en la construcción, a lo sumo
+$\lceil n/2^{h+1}\rceil$ nodos tienen altura $h$ y cada hundimiento
+cuesta $O(h)$, luego
+\[
+B(n)\le\sum_{h=0}^{\lfloor\log_2 n\rfloor}\Big\lceil\frac{n}{2^{h+1}}\Big\rceil c\,h
+\le c\,n\sum_{h\ge 0}\frac{h}{2^{h}}=2c\,n=O(n)
+\]
+\cite{cormen2022}. Extraer de un montículo de tamaño $m$ cuesta
+$E(m)=O(\log m)$, por lo que
+\[
+T_{M3}(n,k)=O(n)+\sum_{j=0}^{k-1}O\big(\log(n-j)\big)=O(n+k\log n).
+\]
+Para $k\ll n$ domina la construcción lineal; con $k=\lfloor 0{,}5n\rfloor$,
+$\sum_{j<n/2}\log(n-j)=\log\frac{n!}{(n/2)!}=\Theta(n\log n)$. La
+entrada ordenada (D2) no evita las extracciones: el elemento que sube a
+la raíz es el máximo del montículo y desciende hasta una hoja, de modo
+que el término $k\log n$ se mantiene. Se suma la copia, $\Theta(n)$.
+
+\smallskip\noindent\textbf{Memoria.} La copia $H$ ocupa $8n$ bytes
+(arreglo NumPy, sin objetos de Python), \textsc{Hundir-Min} es iterativo
+($O(1)$ adicional) y la salida ocupa $8k$ bytes: $\Theta(n)$ en total.
+Como cada acceso $H[i]$ crea un escalar de NumPy desde código Python
+interpretado, la constante de tiempo es alta frente a M1 y M5.

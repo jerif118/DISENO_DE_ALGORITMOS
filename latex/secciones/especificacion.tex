@@ -1,0 +1,20 @@
+% Especificación común (aporte de Najor Josué Valdeiglesias Dueñas).
+\subsection{Especificación común}
+
+Sea $A=(a_1,\ldots,a_n)\in\mathbb{Z}^n$ un arreglo de enteros de 64 bits
+y sea $a_{(1)}\le\cdots\le a_{(n)}$ su secuencia de estadísticos de orden.
+Todos los métodos comparten la misma especificación:
+
+\begin{itemize}
+  \item \textbf{Precondición $P$:} $n\ge 1$, $A$ sin valores faltantes y
+        $1\le k\le n$.
+  \item \textbf{Poscondición $Q$:} se devuelve un arreglo nuevo
+        $B=(a_{(1)},\ldots,a_{(k)})$ en orden ascendente, con
+        multiplicidades, y $A$ no se modifica.
+\end{itemize}
+
+El caso $k=1$ devuelve el mínimo y $k=n$ equivale a ordenar. No se exige
+recuperar índices ni estabilidad entre claves iguales. En el análisis de
+memoria se separan la copia de la entrada, la memoria de trabajo y la
+salida.
+
